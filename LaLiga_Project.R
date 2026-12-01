@@ -2,15 +2,12 @@ library(tidyverse)
 
 # Import the 2024-25 La Liga dataset
 
-laliga <- read_csv(
-  "https://football-data.co.uk/mmz4281/2425/SP1.csv"
-)
+# Read the saved copy so the report renders without internet
+laliga <- read_csv("data/raw/laliga_results_2024_25.csv")
 
 
 # Initial Data Inspection
 
-# View the dataset
-View(laliga)
 
 # Examine the first six observations
 head(laliga)
