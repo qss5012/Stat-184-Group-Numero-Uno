@@ -1,13 +1,14 @@
 library(tidyverse)
 
+#====================================
 # Import the 2024-25 La Liga dataset
+#====================================
 
-laliga <- read_csv(
-  "https://football-data.co.uk/mmz4281/2425/SP1.csv"
-)
+laliga <- read_csv("data/raw/laliga_results_2024_25.csv")
 
-
+#=========================
 # Initial Data Inspection
+#=========================
 
 # View the dataset
 View(laliga)
@@ -25,7 +26,9 @@ names(laliga)
 sum(duplicated(laliga))
 
 
+#============================
 # Data Cleaning and Wrangling
+#============================
 
 laliga_new <- laliga %>%
   select(Date, HomeTeam, AwayTeam, FTHG, FTAG, FTR)
@@ -70,3 +73,123 @@ away_matches <- laliga_new %>%
       FTR == "H" ~ "Loss"
     )
   )
+
+
+#=========================
+# Combining the Datasets
+#=========================
+
+team_matches <- bind_rows(home_matches, away_matches) %>%
+  mutate(
+    Goal_Difference = Goals_Scored - Goals_Conceded,
+    Points = case_when(
+      Result == "Win" ~ 3,
+      Result == "Draw" ~ 1,
+      Result == "Loss" ~ 0
+    )
+  ) %>%
+  select(
+    Date, Team, Opponent, Location,
+    Goals_Scored, Goals_Conceded,
+    Goal_Difference, Result, Points
+  )
+
+View(team_matches)
+
+
+#==================================
+# Graph of Goals Scored vs Given Up
+#==================================
+
+FTR == "D" ~ "Draw"
+FTR == "H" ~ "Loss"
+
+all_matches <- bind_rows(home_matches, away_matches)
+
+all_matches %>%
+  group_by(Team) %>%
+  summarise(
+    Scored = mean(Goals_Scored),
+    Conceded = mean(Goals_Conceded)
+  ) %>%
+  pivot_longer(Scored:Conceded,
+               names_to = "Performance",
+               values_to = "Goals") %>%
+  ggplot(aes(Team, Goals, fill = Performance)) +
+  geom_col(position = "dodge") +
+  labs(title = "Barcelona vs. Real Madrid",
+       x = "Team", y = "Average Goals Per Game") +
+  theme_minimal()
+
+
+#=======================
+# Descriptive Statistics
+#=======================
+
+team_summary <- team_matches %>%
+  group_by(Team) %>%
+  summarise(
+    Matches = 76,
+    Wins = sum(Result == "Win"),
+    Draws = sum(Result == "Draw"),
+    Losses = sum(Result == "Loss"),
+    Total_Points = sum(Points),
+    Total_Goals_Scored = sum(Goals_Scored),
+    Total_Goals_Conceded = sum(Goals_Conceded),
+    Total_Goal_Difference = sum(Goal_Difference),
+    Avg_Goals_Scored = mean(Goals_Scored),
+    Avg_Goals_Conceded = mean(Goals_Conceded),
+    Avg_Goal_Difference = mean(Goal_Difference),
+    SD_Goals_Scored = sd(Goals_Scored),
+    SD_Goals_Conceded = sd(Goals_Conceded)
+  )
+
+View(team_summary)
+
+
+#==================================
+# Confirmatory Statistical Analysis
+#==================================
+
+# Separate goals scored by each team
+barcelona_goals <- team_matches %>%
+  filter(Team == "Barcelona") %>%
+  pull(Goals_Scored)
+
+madrid_goals <- team_matches %>%
+  filter(Team == "Real Madrid") %>%
+  pull(Goals_Scored)
+
+# Check sample sizes
+length(barcelona_goals)
+length(madrid_goals)
+
+# Check means
+mean(barcelona_goals)
+mean(madrid_goals)
+
+# Check standard deviations
+sd(barcelona_goals)
+sd(madrid_goals)
+
+# Check distributions using histograms
+hist(barcelona_goals,
+     main = "Distribution of Barcelona Goals",
+     xlab = "Goals Scored")
+
+hist(madrid_goals,
+     main = "Distribution of Real Madrid Goals",
+     xlab = "Goals Scored")
+
+# Normal Q-Q plots
+qqnorm(barcelona_goals, main = "Barcelona Q-Q Plot")
+qqline(barcelona_goals, col = "pink")
+
+qqnorm(madrid_goals, main = "Real Madrid Q-Q Plot")
+qqline(madrid_goals, col = "red")
+
+
+#================
+# Hypothesis Test
+#================
+
