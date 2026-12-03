@@ -4,14 +4,18 @@ library(tidyverse)
 # Import the 2024-25 La Liga dataset
 #====================================
 
+<<<<<<< HEAD
 laliga <- read_csv("data/raw/laliga_results_2024_25.csv")
+=======
+# Read the saved copy so the report renders without internet
+laliga <- read_csv("data/raw/laliga_results_2024_25.csv")
+
+>>>>>>> ac9628b93c3524d71df1133121baa7ba1c211d5a
 
 #=========================
 # Initial Data Inspection
 #=========================
 
-# View the dataset
-View(laliga)
 
 # Examine the first six observations
 head(laliga)
@@ -72,6 +76,7 @@ away_matches <- laliga_new %>%
       FTR == "D" ~ "Draw",
       FTR == "H" ~ "Loss"
     )
+<<<<<<< HEAD
   )
 
 
@@ -104,6 +109,9 @@ View(team_matches)
 FTR == "D" ~ "Draw"
 FTR == "H" ~ "Loss"
 
+=======
+  ) 
+>>>>>>> ac9628b93c3524d71df1133121baa7ba1c211d5a
 all_matches <- bind_rows(home_matches, away_matches)
 
 all_matches %>%
@@ -193,3 +201,5 @@ qqline(madrid_goals, col = "red")
 # Hypothesis Test
 #================
 
+=======
+>>>>>>> ac9628b93c3524d71df1133121baa7ba1c211d5a
