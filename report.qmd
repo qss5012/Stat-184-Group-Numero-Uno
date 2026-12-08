@@ -1,8 +1,24 @@
 ---
-title: "Barcelona vs. Real Madrid"
-format: html
-editor: visual
+title: "Barcelona vs. Real Madrid: What Won the 2024–25 La Liga Title?"
+author: "Yousef Kurdee, Quinn Solt, Ryan Walker"
+date: 12/08/2026
+format:
+  html:
+    toc: true
+    embed-resources: true
+  docx:
+    toc: true
+execute:
+  echo: true
+  warning: false
+  message: false
 ---
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(knitr)
+```
 
 ## Introduction
 
@@ -10,4 +26,22 @@ Question: What statistical differences in offensive and defensive performance he
 
 FC Barcelona and Real Madrid are the two biggest teams in Spain and arguably in the world, and the spanish league (La Liga) usualy comes down to one of the two every year. In 2024–25 Barcelona won the league and Real Madrid finished second, so we wanted to see what the numbers say about why. Going in, we expected the main reason for Barcelona's dominance to be their attack due to the amount of goals they scored, while both defenses to be similar. To answer the question, we will be looking at and comparing goals scored and goals conceded for both teams per match to see what that tells us, then use Welch two-sample t-tests to check whether the differences are statistically significant.
 
-## 
+
+## Data
+
+Our Data comes from
+
+|                                                   |
+|---------------------------------------------------|
+| https://football-data.co.uk/mmz4281/2425/SP1.csv  |
+
+it comes from the free website football-data.co.uk. A British website that collects results and betting odds of European football matches after they are played. We downloaded the 2024–25 Spain La Liga file and saved it unchanged in `data/raw`
+
+```{r}
+#| label: load-data
+laliga_raw <- read_csv("data/raw/laliga_results_2024_25.csv")
+match_dates <- as.Date(laliga_raw$Date, format = "%d/%m/%Y")
+```
+
+
+The file has `r nrow(laliga_raw)` rows and `r ncol(laliga_raw)` columns, covering matches from `r min(match_dates)` to `r max(match_dates)`. Most columns are betting odds and match stats we don't need, so we keep only the six in the variable table below.
