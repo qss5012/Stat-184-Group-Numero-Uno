@@ -72,6 +72,8 @@ away_matches <- laliga_new %>%
       FTR == "A" ~ "Win",
       FTR == "D" ~ "Draw",
       FTR == "H" ~ "Loss"
+    )
+  )
 
 #=========================
 # Combining the Datasets
@@ -99,8 +101,6 @@ View(team_matches)
 # Graph of Goals Scored vs Given Up
 #==================================
 
-FTR == "D" ~ "Draw"
-FTR == "H" ~ "Loss"
 
 all_matches <- bind_rows(home_matches, away_matches)
 
@@ -127,7 +127,7 @@ all_matches %>%
 team_summary <- team_matches %>%
   group_by(Team) %>%
   summarise(
-    Matches = 76,
+    Matches = n(),
     Wins = sum(Result == "Win"),
     Draws = sum(Result == "Draw"),
     Losses = sum(Result == "Loss"),
