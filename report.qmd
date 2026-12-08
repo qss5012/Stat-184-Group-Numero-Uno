@@ -4,4 +4,8 @@ format: html
 editor: visual
 ---
 
+## Introduction
+
+Question: What statistical differences in offensive and defensive performance help explain why FC Barcelona finished ahead of Real Madrid in the 2024–25 La Liga season? 
+
 ## 
