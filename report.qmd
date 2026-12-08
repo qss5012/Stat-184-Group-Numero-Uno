@@ -8,4 +8,6 @@ editor: visual
 
 Question: What statistical differences in offensive and defensive performance help explain why FC Barcelona finished ahead of Real Madrid in the 2024–25 La Liga season? 
 
+FC Barcelona and Real Madrid are the two biggest teams in Spain and arguably in the world, and the spanish league (La Liga) usualy comes down to one of the two every year. In 2024–25 Barcelona won the league and Real Madrid finished second, so we wanted to see what the numbers say about why. Going in, we expected the main reason for Barcelona's dominance to be their attack due to the amount of goals they scored, while both defenses to be similar. To answer the question, we will be looking at and comparing goals scored and goals conceded for both teams per match to see what that tells us, then use Welch two-sample t-tests to check whether the differences are statistically significant.
+
 ## 
