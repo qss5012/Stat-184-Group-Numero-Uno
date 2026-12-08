@@ -4,13 +4,10 @@ library(tidyverse)
 # Import the 2024-25 La Liga dataset
 #====================================
 
-<<<<<<< HEAD
-laliga <- read_csv("data/raw/laliga_results_2024_25.csv")
-=======
-# Read the saved copy so the report renders without internet
 laliga <- read_csv("data/raw/laliga_results_2024_25.csv")
 
->>>>>>> ac9628b93c3524d71df1133121baa7ba1c211d5a
+# Read the saved copy so the report renders without internet
+laliga <- read_csv("data/raw/laliga_results_2024_25.csv")
 
 #=========================
 # Initial Data Inspection
@@ -75,10 +72,6 @@ away_matches <- laliga_new %>%
       FTR == "A" ~ "Win",
       FTR == "D" ~ "Draw",
       FTR == "H" ~ "Loss"
-    )
-<<<<<<< HEAD
-  )
-
 
 #=========================
 # Combining the Datasets
@@ -109,9 +102,6 @@ View(team_matches)
 FTR == "D" ~ "Draw"
 FTR == "H" ~ "Loss"
 
-=======
-  ) 
->>>>>>> ac9628b93c3524d71df1133121baa7ba1c211d5a
 all_matches <- bind_rows(home_matches, away_matches)
 
 all_matches %>%
@@ -201,5 +191,41 @@ qqline(madrid_goals, col = "red")
 # Hypothesis Test
 #================
 
-=======
->>>>>>> ac9628b93c3524d71df1133121baa7ba1c211d5a
+# One-sided two-sample t-test
+
+goals_test <- t.test(
+  barcelona_goals,
+  madrid_goals,
+  alternative = "greater",
+  mu = 0,
+  var.equal = FALSE,
+  conf.level = 0.95
+)
+
+# Display hypothesis test results
+goals_test
+
+
+
+# Extract hypothesis test statistics
+
+goals_test$statistic    # t-statistic
+goals_test$parameter    # Degrees of freedom
+goals_test$p.value      # P-value
+goals_test$estimate     # Sample means
+
+# Difference in average goals scored
+mean(barcelona_goals) - mean(madrid_goals)
+
+
+
+# Significance level
+alpha <- 0.05
+
+# Hypothesis test decision
+if (goals_test$p.value < alpha) {
+  print("Reject the null hypothesis.")
+} else {
+  print("Fail to reject the null hypothesis.")
+}
+
