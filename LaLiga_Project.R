@@ -262,3 +262,49 @@ sum(is.na(barcelona_conceded))
 sum(is.na(madrid_conceded))
 
 
+#===========================================
+# Hypothesis Test for Defensive Performance
+#===========================================
+
+# H₀: $μ_B$ - $μ_R$ = 0
+# H₁: $μ_B$ - $μ_R$ ≠ 0
+
+conceded_test <- t.test(
+  barcelona_conceded,
+  madrid_conceded,
+  alternative = "two.sided",
+  mu = 0,
+  paired = FALSE,
+  var.equal = FALSE,
+  conf.level = 0.95
+)
+
+# Display hypothesis test results
+
+conceded_test
+
+
+# Extract hypothesis test statistics
+
+conceded_test$statistic    # t-statistic
+conceded_test$parameter    # Degrees of freedom
+conceded_test$p.value      # P-value
+conceded_test$conf.int     # Confidence interval
+conceded_test$estimate     # Sample means
+
+# Difference in average goals conceded
+
+mean(barcelona_conceded) - mean(madrid_conceded)
+
+
+# Significance level
+
+alpha <- 0.05
+
+# Hypothesis test decision
+
+if (conceded_test$p.value < alpha) {
+  print("Reject the null hypothesis.")
+} else {
+  print("Fail to reject the null hypothesis.")
+}
