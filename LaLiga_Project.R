@@ -187,9 +187,12 @@ qqnorm(madrid_goals, main = "Real Madrid Q-Q Plot")
 qqline(madrid_goals, col = "red")
 
 
-#================
-# Hypothesis Test
-#================
+#==========================================
+# Hypothesis Test for Offensive Performance
+#==========================================
+
+# H₀: $μ_B$ - $μ_R$ = 0
+# H₁: $μ_B$ - $μ_R$ > 0
 
 # One-sided two-sample t-test
 
@@ -228,4 +231,34 @@ if (goals_test$p.value < alpha) {
 } else {
   print("Fail to reject the null hypothesis.")
 }
+
+
+#==================================
+# Evaluating Defensive Performance
+#==================================
+
+barcelona_conceded <- team_matches %>%
+  filter(Team == "Barcelona") %>%
+  pull(Goals_Conceded)
+
+madrid_conceded <- team_matches %>%
+  filter(Team == "Real Madrid") %>%
+  pull(Goals_Conceded)
+
+# Check sample sizes
+length(barcelona_conceded)
+length(madrid_conceded)
+
+# Check means
+mean(barcelona_conceded)
+mean(madrid_conceded)
+
+# Check standard deviations
+sd(barcelona_conceded)
+sd(madrid_conceded)
+
+# Check for missing values
+sum(is.na(barcelona_conceded))
+sum(is.na(madrid_conceded))
+
 
