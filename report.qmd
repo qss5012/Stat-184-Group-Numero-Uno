@@ -26,7 +26,6 @@ Question: What statistical differences in offensive and defensive performance he
 
 FC Barcelona and Real Madrid are the two biggest teams in Spain and arguably in the world, and the spanish league (La Liga) usualy comes down to one of the two every year. In 2024–25 Barcelona won the league and Real Madrid finished second, so we wanted to see what the numbers say about why. Going in, we expected the main reason for Barcelona's dominance to be their attack due to the amount of goals they scored, while both defenses to be similar. To answer the question, we will be looking at and comparing goals scored and goals conceded for both teams per match to see what that tells us, then use Welch two-sample t-tests to check whether the differences are statistically significant.
 
-
 ## Data
 
 Our Data comes from
@@ -39,9 +38,14 @@ it comes from the free website football-data.co.uk. A British website that colle
 
 ```{r}
 #| label: load-data
-laliga_raw <- read_csv("data/raw/laliga_results_2024_25.csv")
+laliga <- read_csv("data/raw/laliga_results_2024_25.csv")
 match_dates <- as.Date(laliga_raw$Date, format = "%d/%m/%Y")
 ```
 
+Each row is one league match. The file has `r nrow(laliga_raw)` rows and `r ncol(laliga_raw)` columns, covering matches from `r min(match_dates)` to `r max(match_dates)`. Most columns are betting odds and match stats we don't need, so we keep only the six in the variable table below.
 
-The file has `r nrow(laliga_raw)` rows and `r ncol(laliga_raw)` columns, covering matches from `r min(match_dates)` to `r max(match_dates)`. Most columns are betting odds and match stats we don't need, so we keep only the six in the variable table below.
+```{r}
+#| label: select-columns
+laliga_new <- laliga %>%
+  select(Date, HomeTeam, AwayTeam, FTHG, FTAG, FTR)
+```
