@@ -18,6 +18,30 @@ execute:
 #| label: setup
 library(tidyverse)
 library(knitr)
+# Takes the match data and "Home" or "Away"; returns Barcelona and
+# Real Madrid's matches from that side, with goals and result
+make_team_matches <- function(matches, side) {
+  if (side == "Home") {
+    team_rows <- matches %>%
+      mutate(Team = HomeTeam, Opponent = AwayTeam,
+             Goals_Scored = FTHG, Goals_Conceded = FTAG)
+  } else {
+    team_rows <- matches %>%
+      mutate(Team = AwayTeam, Opponent = HomeTeam,
+             Goals_Scored = FTAG, Goals_Conceded = FTHG)
+  }
+  
+  team_rows %>%
+    filter(Team %in% c("Barcelona", "Real Madrid")) %>%
+    mutate(
+      Location = side,
+      Result = case_when(
+        Goals_Scored > Goals_Conceded ~ "Win",
+        Goals_Scored == Goals_Conceded ~ "Draw",
+        Goals_Scored < Goals_Conceded ~ "Loss"
+      )
+    )
+}
 ```
 
 ## Introduction
@@ -38,14 +62,76 @@ it comes from the free website football-data.co.uk. A British website that colle
 
 ```{r}
 #| label: load-data
-laliga <- read_csv("data/raw/laliga_results_2024_25.csv")
+laliga_raw <- read_csv("data/raw/laliga_results_2024_25.csv")
 match_dates <- as.Date(laliga_raw$Date, format = "%d/%m/%Y")
 ```
 
 Each row is one league match. The file has `r nrow(laliga_raw)` rows and `r ncol(laliga_raw)` columns, covering matches from `r min(match_dates)` to `r max(match_dates)`. Most columns are betting odds and match stats we don't need, so we keep only the six in the variable table below.
 
 ```{r}
+#| label: tbl-variables
+#| tbl-cap: "Variables we use from the raw data"
+variable_table <- tibble(
+  Variable = c("Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR"),
+  Type = c("Character", "Character", "Character",
+           "Numeric", "Numeric", "Character"),
+  Units = c("dd/mm/yyyy", "None", "None", "Goals", "Goals", "None"),
+  Meaning = c("Date of the match",
+              "Home team",
+              "Away team",
+              "Full-time goals scored by the home team",
+              "Full-time goals scored by the away team",
+              "Full-time result: H = home win, D = draw, A = away win")
+)
+
+kable(variable_table)
+```
+
+```{r}
 #| label: select-columns
-laliga_new <- laliga %>%
+laliga_new <- laliga_raw %>%
   select(Date, HomeTeam, AwayTeam, FTHG, FTAG, FTR)
+
+glimpse(laliga_new)
+```
+
+## Wrangling
+
+First we checked the six columns for missing values. There were `r sum(is.na(laliga_new))`, so we didn't remove any rows.
+
+```{r}
+#| label: check-missing
+colSums(is.na(laliga_new))
+```
+
+Each match has a home team and an away team, so we split Barcelona and Real Madrid's games into home matches and away matches. That way each team gets its own goals scored, goals conceded, and result.
+
+```{r}
+#| label: home-away
+home_matches <- make_team_matches(laliga_new, "Home")
+away_matches <- make_team_matches(laliga_new, "Away")
+```
+
+This kept `r nrow(home_matches)` home matches and `r nrow(away_matches)` away matches.
+
+Then we combined them and added goal difference and points (3 for a win, 1 for a draw, 0 for a loss).
+
+```{r}
+#| label: combine
+team_matches <- bind_rows(home_matches, away_matches) %>%
+  mutate(
+    Goal_Difference = Goals_Scored - Goals_Conceded,
+    Points = case_when(
+      Result == "Win" ~ 3,
+      Result == "Draw" ~ 1,
+      Result == "Loss" ~ 0
+    )
+  ) %>%
+  select(
+    Date, Team, Opponent, Location,
+    Goals_Scored, Goals_Conceded,
+    Goal_Difference, Result, Points
+  )
+
+head(team_matches)
 ```

@@ -2211,6 +2211,7 @@ vertical-align: -.125em;
   <ul>
   <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
   <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
+  <li><a href="#wrangling" id="toc-wrangling" class="nav-link" data-scroll-target="#wrangling">Wrangling</a></li>
   </ul>
 <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="report.docx"><i class="bi bi-file-word"></i>MS Word</a></li></ul></div></nav>
 </div>
@@ -2271,7 +2272,115 @@ vertical-align: -.125em;
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>laliga_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/raw/laliga_results_2024_25.csv&quot;</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>match_dates <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(laliga_raw<span class="sc">$</span>Date, <span class="at">format =</span> <span class="st">&quot;%d/%m/%Y&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The file has 380 rows and 119 columns, covering matches from 2024-08-15 to 2025-05-25. Most columns are betting odds and match stats we don’t need, so we keep only the six in the variable table below.</p>
+<p>Each row is one league match. The file has 380 rows and 119 columns, covering matches from 2024-08-15 to 2025-05-25. Most columns are betting odds and match stats we don’t need, so we keep only the six in the variable table below.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>variable_table <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Variable =</span> <span class="fu">c</span>(<span class="st">&quot;Date&quot;</span>, <span class="st">&quot;HomeTeam&quot;</span>, <span class="st">&quot;AwayTeam&quot;</span>, <span class="st">&quot;FTHG&quot;</span>, <span class="st">&quot;FTAG&quot;</span>, <span class="st">&quot;FTR&quot;</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Type =</span> <span class="fu">c</span>(<span class="st">&quot;Character&quot;</span>, <span class="st">&quot;Character&quot;</span>, <span class="st">&quot;Character&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>           <span class="st">&quot;Numeric&quot;</span>, <span class="st">&quot;Numeric&quot;</span>, <span class="st">&quot;Character&quot;</span>),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Units =</span> <span class="fu">c</span>(<span class="st">&quot;dd/mm/yyyy&quot;</span>, <span class="st">&quot;None&quot;</span>, <span class="st">&quot;None&quot;</span>, <span class="st">&quot;Goals&quot;</span>, <span class="st">&quot;Goals&quot;</span>, <span class="st">&quot;None&quot;</span>),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">Meaning =</span> <span class="fu">c</span>(<span class="st">&quot;Date of the match&quot;</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>              <span class="st">&quot;Home team&quot;</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>              <span class="st">&quot;Away team&quot;</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>              <span class="st">&quot;Full-time goals scored by the home team&quot;</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>              <span class="st">&quot;Full-time goals scored by the away team&quot;</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>              <span class="st">&quot;Full-time result: H = home win, D = draw, A = away win&quot;</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(variable_table)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-variables" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl quarto-uncaptioned" id="tbl-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 1
+</figcaption>
+<div aria-describedby="tbl-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 11%">
+<col style="width: 12%">
+<col style="width: 64%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Units</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Date</td>
+<td style="text-align: left;">Character</td>
+<td style="text-align: left;">dd/mm/yyyy</td>
+<td style="text-align: left;">Date of the match</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">HomeTeam</td>
+<td style="text-align: left;">Character</td>
+<td style="text-align: left;">None</td>
+<td style="text-align: left;">Home team</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">AwayTeam</td>
+<td style="text-align: left;">Character</td>
+<td style="text-align: left;">None</td>
+<td style="text-align: left;">Away team</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">FTHG</td>
+<td style="text-align: left;">Numeric</td>
+<td style="text-align: left;">Goals</td>
+<td style="text-align: left;">Full-time goals scored by the home team</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">FTAG</td>
+<td style="text-align: left;">Numeric</td>
+<td style="text-align: left;">Goals</td>
+<td style="text-align: left;">Full-time goals scored by the away team</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">FTR</td>
+<td style="text-align: left;">Character</td>
+<td style="text-align: left;">None</td>
+<td style="text-align: left;">Full-time result: H = home win, D = draw, A = away win</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>laliga_new <span class="ot">&lt;-</span> laliga_raw <span class="sc">%&gt;%</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Date, HomeTeam, AwayTeam, FTHG, FTAG, FTR)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(laliga_new)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 380
+Columns: 6
+$ Date     &lt;chr&gt; &quot;15/08/2024&quot;, &quot;15/08/2024&quot;, &quot;16/08/2024&quot;, &quot;16/08/2024&quot;, &quot;17/0…
+$ HomeTeam &lt;chr&gt; &quot;Ath Bilbao&quot;, &quot;Betis&quot;, &quot;Celta&quot;, &quot;Las Palmas&quot;, &quot;Osasuna&quot;, &quot;Val…
+$ AwayTeam &lt;chr&gt; &quot;Getafe&quot;, &quot;Girona&quot;, &quot;Alaves&quot;, &quot;Sevilla&quot;, &quot;Leganes&quot;, &quot;Barcelon…
+$ FTHG     &lt;dbl&gt; 1, 1, 2, 2, 1, 1, 1, 1, 1, 2, 3, 1, 1, 2, 0, 0, 3, 2, 0, 3, 4…
+$ FTAG     &lt;dbl&gt; 1, 1, 1, 2, 1, 2, 2, 1, 0, 2, 1, 2, 0, 1, 1, 0, 0, 1, 0, 0, 3…
+$ FTR      &lt;chr&gt; &quot;D&quot;, &quot;D&quot;, &quot;H&quot;, &quot;D&quot;, &quot;D&quot;, &quot;A&quot;, &quot;A&quot;, &quot;D&quot;, &quot;H&quot;, &quot;D&quot;, &quot;H&quot;, &quot;A&quot;, &quot;…</code></pre>
+</div>
+</div>
+</section>
+<section id="wrangling" class="level2">
+<h2 class="anchored" data-anchor-id="wrangling">Wrangling</h2>
+<p>First we checked the six columns for missing values. There were 0, so we didn’t remove any rows.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(laliga_new))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    Date HomeTeam AwayTeam     FTHG     FTAG      FTR 
+       0        0        0        0        0        0 </code></pre>
+</div>
+</div>
 </section>
 
 </main>
