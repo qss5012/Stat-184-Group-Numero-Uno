@@ -1,7 +1,5 @@
 ------------------------------------------------------------------------
 
-editor_options: markdown: wrap: 72 ---
-
 # Stat-184-Group-Numero-Uno
 
 This is the github repository for our Stat 184 project between Quinn, Ryan, and Youssef. \# Barcelona vs. Real Madrid: 2024–25 La Liga
@@ -19,3 +17,7 @@ This is the github repository for our Stat 184 project between Quinn, Ryan, and 
 **Files:** - `report.qmd`: the report - `report.html` / `report.docx`: the rendered report - `LaLiga_Project.R`: the analysis script - `data/raw/`: the original data - `ai-log.md`: the AI log
 
 **AI and other sources:**
+
+\- Yousef: <https://claude.ai/share/3910fb2a-536c-4a6d-be79-e8d70a4a445c>\
+- Quinn:\
+- Ryan:

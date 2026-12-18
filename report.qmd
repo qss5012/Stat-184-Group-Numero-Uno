@@ -58,7 +58,7 @@ Our Data comes from
 |---------------------------------------------------|
 | https://football-data.co.uk/mmz4281/2425/SP1.csv  |
 
-it comes from the free website football-data.co.uk. A British website that collects results and betting odds of European football matches after they are played. We downloaded the 2024–25 Spain La Liga file and saved it unchanged in `data/raw`
+it comes from the free website football-data.co.uk. A British website that collects results and betting odds of European football matches after they are played. We downloaded the 2024–25 Spain La Liga file and saved it unchanged in `data/raw`.
 
 ```{r}
 #| label: load-data
@@ -95,6 +95,8 @@ laliga_new <- laliga_raw %>%
 glimpse(laliga_new)
 ```
 
+The data only includes league matches, so it leaves out cup and Champions League games. It also has no player stats, so it can't tell us which players made the difference.
+
 ## Wrangling
 
 First we checked the six columns for missing values. There were `r sum(is.na(laliga_new))`, so we didn't remove any rows.
@@ -104,7 +106,7 @@ First we checked the six columns for missing values. There were `r sum(is.na(lal
 colSums(is.na(laliga_new))
 ```
 
-Each match has a home team and an away team, so we split Barcelona and Real Madrid's games into home matches and away matches. That way each team gets its own goals scored, goals conceded, and result.
+Each match has a home team and an away team, so we split Barcelona and Real Madrid's games into home matches and away matches. That way each team gets its own goals scored, goals conceded, and result. we use the function we created to do this. The function can be found at the top just above the introduction.
 
 ```{r}
 #| label: home-away
@@ -135,3 +137,212 @@ team_matches <- bind_rows(home_matches, away_matches) %>%
 
 head(team_matches)
 ```
+
+Next we built the final league table from all 380 matches and joined each opponent's final position onto our data, so we can compare games against top-half and bottom-half teams.
+
+```{r}
+#| label: league-table
+home_points <- laliga_new %>%
+  group_by(Team = HomeTeam) %>%
+  summarise(Points = sum(case_when(FTR == "H" ~ 3, FTR == "D" ~ 1,
+                                   FTR == "A" ~ 0)))
+
+away_points <- laliga_new %>%
+  group_by(Team = AwayTeam) %>%
+  summarise(Points = sum(case_when(FTR == "A" ~ 3, FTR == "D" ~ 1,
+                                   FTR == "H" ~ 0)))
+
+league_table <- bind_rows(home_points, away_points) %>%
+  group_by(Team) %>%
+  summarise(Points = sum(Points)) %>%
+  arrange(desc(Points)) %>%
+  mutate(Position = row_number())
+```
+
+```{r}
+#| label: join-opponents
+team_matches_joined <- team_matches %>%
+  left_join(league_table %>% select(Opponent = Team, Opponent_Position = Position),
+            by = "Opponent") %>%
+  mutate(Opponent_Half = if_else(Opponent_Position <= 10,
+                                 "Top half", "Bottom half"))
+```
+
+The join kept all `r nrow(team_matches_joined)` rows (`r nrow(team_matches)` before). There are no missing values.
+
+## Exploring
+
+```{r}
+#| label: tbl-summary
+#| tbl-cap: "Season summary for Barcelona and Real Madrid"
+team_summary <- team_matches %>%
+  group_by(Team) %>%
+  summarise(
+    Matches = n(),
+    Wins = sum(Result == "Win"),
+    Draws = sum(Result == "Draw"),
+    Losses = sum(Result == "Loss"),
+    Total_Points = sum(Points),
+    Total_Goals_Scored = sum(Goals_Scored),
+    Total_Goals_Conceded = sum(Goals_Conceded),
+    Total_Goal_Difference = sum(Goal_Difference),
+    Avg_Goals_Scored = mean(Goals_Scored),
+    Avg_Goals_Conceded = mean(Goals_Conceded),
+    Avg_Goal_Difference = mean(Goal_Difference),
+    SD_Goals_Scored = sd(Goals_Scored),
+    SD_Goals_Conceded = sd(Goals_Conceded)
+  )
+
+kable(team_summary, digits = 2)
+```
+
+@tbl-summary shows Barcelona finished `r team_summary$Total_Points[1] - team_summary$Total_Points[2]` points ahead. The biggest difference is goals scored, while goals conceded were almost the same.
+
+```{r}
+#| label: fig-histograms
+#| fig-cap: "Distribution of goals scored per match"
+#| fig-alt: "Two histograms of goals scored per match, one for each team. Barcelona's goes higher than Real Madrid's."
+barcelona_goals <- team_matches %>%
+  filter(Team == "Barcelona") %>%
+  pull(Goals_Scored)
+
+madrid_goals <- team_matches %>%
+  filter(Team == "Real Madrid") %>%
+  pull(Goals_Scored)
+
+par(mfrow = c(1, 2))
+hist(barcelona_goals,
+     breaks = seq(-0.5, 7.5, 1),
+     main = "Distribution of Barcelona Goals",
+     xlab = "Goals Scored")
+
+hist(madrid_goals,
+     breaks = seq(-0.5, 7.5, 1),
+     main = "Distribution of Real Madrid Goals",
+     xlab = "Goals Scored")
+```
+
+@fig-histograms shows Real Madrid's goals are fairly symmetric, centered around 2 per game. Barcelona's are more spread out, with a second bump at 4 goals and a couple of 7-goal games, so their distribution has a longer tail to the right.
+
+```{r}
+#| label: tbl-opponents
+#| tbl-cap: "Average goals per match by opponent strength"
+team_matches_joined %>%
+  group_by(Team, Opponent_Half) %>%
+  summarise(Avg_Scored = mean(Goals_Scored),
+            Avg_Conceded = mean(Goals_Conceded),
+            .groups = "drop") %>%
+  kable(digits = 2)
+```
+
+@tbl-opponents shows the teams were close against bottom-half teams, but against top-half teams Barcelona kept scoring while Real Madrid's scoring dropped.
+
+## Analysis
+
+**Offense:** Did Barcelona score more goals per match than Real Madrid?
+
+- H0: μB − μR = 0
+- H1: μB − μR \> 0
+
+```{r}
+#| label: fig-qq
+#| fig-cap: "Normal Q-Q plots of goals scored"
+#| fig-alt: "Q-Q plots for both teams. The points look like steps but roughly follow the line."
+par(mfrow = c(1, 2))
+qqnorm(barcelona_goals, main = "Barcelona Q-Q Plot")
+qqline(barcelona_goals, col = "blue")
+
+qqnorm(madrid_goals, main = "Real Madrid Q-Q Plot")
+qqline(madrid_goals, col = "red")
+```
+
+@fig-qq shows the goals don't follow the line perfectly. They look like steps because you can only score whole numbers. Since each team played `r length(barcelona_goals)` games, the t-test should still work. We used Welch's test because Barcelona's goals varied more than Madrid's.
+
+```{r}
+#| label: offense-test
+goals_test <- t.test(
+  barcelona_goals,
+  madrid_goals,
+  alternative = "greater",
+  mu = 0,
+  var.equal = FALSE,
+  conf.level = 0.95
+)
+
+goals_test
+```
+
+Barcelona averaged `r round(mean(barcelona_goals), 2)` goals per game and Real Madrid averaged `r round(mean(madrid_goals), 2)`. The p-value was `r round(goals_test$p.value, 3)`, which is less than 0.05, so we reject H0. Barcelona scored significantly more goals per game.
+
+**Defense:** Did the two teams concede a different number of goals per match?
+
+- H0: μB − μR = 0
+- H1: μB − μR ≠ 0
+
+```{r}
+#| label: defense-test
+barcelona_conceded <- team_matches %>%
+  filter(Team == "Barcelona") %>%
+  pull(Goals_Conceded)
+
+madrid_conceded <- team_matches %>%
+  filter(Team == "Real Madrid") %>%
+  pull(Goals_Conceded)
+
+conceded_test <- t.test(
+  barcelona_conceded,
+  madrid_conceded,
+  alternative = "two.sided",
+  mu = 0,
+  paired = FALSE,
+  var.equal = FALSE,
+  conf.level = 0.95
+)
+
+conceded_test
+```
+
+Barcelona conceded `r round(mean(barcelona_conceded), 2)` goals per game and Real Madrid conceded `r round(mean(madrid_conceded), 2)`. The p-value was `r round(conceded_test$p.value, 3)`, so we fail to reject H0. The confidence interval (`r round(conceded_test$conf.int[1], 2)` to `r round(conceded_test$conf.int[2], 2)`) includes 0, so there's no real difference in defense.
+
+## Graphics
+
+```{r}
+#| label: fig-goals
+#| fig-cap: "Average goals scored and conceded per match"
+#| fig-alt: "Bar chart where Barcelona's scored bar is taller than Real Madrid's, while the conceded bars are about the same."
+team_matches %>%
+  group_by(Team) %>%
+  summarise(
+    Scored = mean(Goals_Scored),
+    Conceded = mean(Goals_Conceded)
+  ) %>%
+  pivot_longer(Scored:Conceded,
+               names_to = "Performance",
+               values_to = "Goals") %>%
+  ggplot(aes(Team, Goals, fill = Performance)) +
+  geom_col(position = "dodge") +
+  annotate("text", x = 1.5, y = 3, label = "Biggest gap is goals scored") +
+labs(title = "Barcelona's attack, not its defense, made the difference",       x = "Team", y = "Average Goals Per Game",
+       caption = "Source: Football-Data.co.uk, 2024–25 La Liga") +
+  theme_minimal()
+```
+
+@fig-goals shows our main finding: Barcelona's scored bar is clearly taller, but the conceded bars are almost the same.
+
+## Conclusion
+
+What we found out from this project is that the secret to Barcelona's dominance in the 2024-25 season is in their attack. Barcelona's attack performed siginificantly better as shown by our hypothesis tests. And they performed consistently against top-half teams and bottom-half teams. On the other hand, Real Madrid performed not too far off of Barcelona against bottom-half teams but dropped significantly in performance against top-half opponents. However, both teams defences performed about the same. Were fairly confident in these findings.
+
+Limitations: we only used one season of league games, and goals per game aren't normally distributed. With more time, we would use the shots data in the file to see if Barcelona created more chances or just finished them better.
+
+## References
+
+Football-Data.co.uk. Spain La Liga 2024–25 results. https://www.football-data.co.uk/spainm.php
+
+Wickham, H., et al. (2019). Welcome to the tidyverse. Journal of Open Source Software, 4(43), 1686.
+
+Xie, Y. knitr: A general-purpose package for dynamic report generation in R.
+
+## AI Use
+
+We used Claude to help debug code, give constructive criticism based on the code we had and the requirements and the rubric of the project, guidance through approaching the final report, adding joins, and organizing the report. [ai-log.md](ai-log.md).
