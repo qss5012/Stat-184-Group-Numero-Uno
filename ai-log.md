@@ -11,13 +11,7 @@ Conversation 1
 - What we used, changed or rejected, and why: I used the bug fixes and the help adding a function and a join. I kept our own writing and code where possible and rejected suggestions that were more complicated than we needed.
 
 ## Quinn Solt
-Conversation 2
-- Link: https://...
-- Tool: (for example ChatGPT, Claude, Copilot)
-- Date:
-- Group member(s) who used it:
-- What we asked for:
-- What we used, changed or rejected, and why:
+I personally did not use any generative AI for this project. 
 
 ## Ryan Walker
 Conversation 3
