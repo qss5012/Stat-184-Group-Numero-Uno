@@ -19,5 +19,5 @@ This is the github repository for our Stat 184 project between Quinn, Ryan, and 
 **AI and other sources:**
 
 \- Yousef: <https://claude.ai/share/3910fb2a-536c-4a6d-be79-e8d70a4a445c>\
-- Quinn:\
+- Quinn: No AI used\
 - Ryan:
